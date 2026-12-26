@@ -18,4 +18,60 @@ window.addEventListener("scroll", e => {
   }
 });
 
+document.addEventListener('DOMContentLoaded', () => {
+
+  const proyekList = document.querySelectorAll('.myporto .img[data-cycle]');
+
+  proyekList.forEach((proyek) => {
+    const baseName = proyek.dataset.cycle;
+    const interval = parseInt(proyek.dataset.interval, 10) || 3000;
+    const imgEl = proyek.querySelector('.cycle-img');
+    const folder = 'images/';   // <-- sesuai folder Anda
+    const ext = '.png';
+
+    function imageExists(src) {
+      return new Promise((resolve) => {
+        const test = new Image();
+        test.onload = () => resolve(true);
+        test.onerror = () => resolve(false);
+        test.src = src;
+      });
+    }
+
+    async function collectImages() {
+      const urls = [];
+      let index = 0;
+      while (true) {
+        const url = `${folder}${baseName}${index}${ext}`;
+        const exists = await imageExists(url);
+        if (!exists) break;
+        urls.push(url);
+        index++;
+      }
+      return urls;
+    }
+
+    async function startCycle() {
+      const urls = await collectImages();
+      if (urls.length === 0) {
+        console.warn(`[cycler] Tidak ada gambar untuk "${baseName}"`);
+        return;
+      }
+      if (urls.length === 1) {
+        imgEl.src = urls[0];
+        return;
+      }
+      let current = 0;
+      imgEl.src = urls[current];
+      setInterval(() => {
+        current = (current + 1) % urls.length;
+        imgEl.src = urls[current];
+      }, interval);
+    }
+
+    startCycle();
+  });
+
+});
+
 
